@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express'
 import argon2 from 'argon2'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
-import { signToken, verifyToken, requireAuth, GUEST_COOKIE_NAME } from '../lib/auth'
+import { signToken, verifyToken, requireAuth, getAuthCookieOptions, GUEST_COOKIE_NAME } from '../lib/auth'
 
 const router = Router()
 
@@ -81,7 +81,7 @@ router.post('/register', async (req, res) => {
   const claimedCount = await claimGuestRatings(req, res, user.id)
 
   const token = signToken({ userId: user.id, username: user.username, role: user.role })
-  res.cookie('token', token, { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 })
+  res.cookie('token', token, getAuthCookieOptions(7 * 24 * 60 * 60 * 1000))
   res.json({
     user: { id: user.id, username: user.username, email: user.email, role: user.role, branch: user.branch, gradYear: user.gradYear },
     claimedGuestRatings: claimedCount,
@@ -102,7 +102,7 @@ router.post('/login', async (req, res) => {
   const claimedCount = await claimGuestRatings(req, res, user.id)
 
   const token = signToken({ userId: user.id, username: user.username, role: user.role })
-  res.cookie('token', token, { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 })
+  res.cookie('token', token, getAuthCookieOptions(7 * 24 * 60 * 60 * 1000))
   res.json({
     user: { id: user.id, username: user.username, email: user.email, role: user.role, branch: user.branch, gradYear: user.gradYear },
     claimedGuestRatings: claimedCount,

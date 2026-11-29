@@ -6,6 +6,49 @@ import { prisma } from './prisma'
 
 const JWT_SECRET = ENV.JWT_SECRET
 export const GUEST_COOKIE_NAME = 'guest_token'
+export const CSRF_COOKIE_NAME = 'csrf_token'
+
+export function getAuthCookieOptions(maxAgeMs: number, secure = ENV.CLIENT_URL.startsWith('https://')) {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure,
+    maxAge: maxAgeMs,
+    path: '/',
+  }
+}
+
+export function csrfProtection(req: Request, res: Response, next: NextFunction) {
+  let cookieToken = req.cookies?.[CSRF_COOKIE_NAME] as string | undefined
+
+  if (!cookieToken) {
+    cookieToken = crypto.randomBytes(24).toString('hex')
+    res.cookie(CSRF_COOKIE_NAME, cookieToken, {
+      httpOnly: false,
+      sameSite: 'lax',
+      secure: req.secure,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: '/',
+    })
+  }
+
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next()
+  }
+
+  const headerToken = req.headers['x-csrf-token']
+  if (typeof headerToken !== 'string' || !cookieToken) {
+    return res.status(403).json({ error: 'Invalid or missing CSRF token' })
+  }
+
+  const a = Buffer.from(cookieToken)
+  const b = Buffer.from(headerToken)
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(403).json({ error: 'CSRF token mismatch' })
+  }
+
+  return next()
+}
 
 export interface JwtPayload {
   userId: number
@@ -103,11 +146,7 @@ export async function requireAuthOrGuest(req: Request, res: Response, next: Next
       isGuest: true,
     }
     const newGuestToken = signToken(payload, '30d')
-    res.cookie(GUEST_COOKIE_NAME, newGuestToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-    })
+    res.cookie(GUEST_COOKIE_NAME, newGuestToken, getAuthCookieOptions(30 * 24 * 60 * 60 * 1000))
     ;(req as any).user = payload
     return next()
   } catch (err) {
