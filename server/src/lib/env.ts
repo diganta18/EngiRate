@@ -1,6 +1,13 @@
 import dotenv from 'dotenv'
+import path from 'path'
+import fs from 'fs'
 
+// Load server/.env first, then override with root .env.local (managed by `neon deploy` / `neon env pull`)
 dotenv.config()
+const rootEnvLocal = path.resolve(process.cwd(), '../.env.local')
+if (fs.existsSync(rootEnvLocal)) {
+  dotenv.config({ path: rootEnvLocal, override: true })
+}
 
 const JWT_SECRET = process.env.JWT_SECRET
 
