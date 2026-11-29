@@ -1,4 +1,6 @@
 import express from 'express'
+import path from 'path'
+import fs from 'fs'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
@@ -6,6 +8,7 @@ import { rateLimit } from 'express-rate-limit'
 
 import { ENV } from './lib/env'
 import { prisma } from './lib/prisma'
+import { csrfProtection } from './lib/auth'
 
 import authRouter from './routes/auth'
 import subjectsRouter from './routes/subjects'
@@ -26,9 +29,22 @@ import resourcesRouter from './routes/resources'
 const app = express()
 const PORT = ENV.PORT
 
-// Security headers with helmet
+// Trust reverse proxy (Render, Railway, Cloudflare, Fly.io) for accurate rate-limiter IPs & secure cookies
+app.set('trust proxy', 1)
+
+// Security headers with helmet & tailored CSP for Google Fonts + html-to-image PNG exports
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' }
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: ["'self'"],
+    },
+  },
 }))
 
 // CORS configuration
@@ -37,8 +53,11 @@ app.use(cors({
   credentials: true,
 }))
 
-app.use(express.json())
+app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
+
+// Double-submit CSRF protection for all state-changing /api requests
+app.use('/api', csrfProtection)
 
 // Rate limiting middleware
 const authLimiter = rateLimit({ windowMs: 60 * 1000, max: 30, message: { error: 'Too many authentication attempts' } })
@@ -74,6 +93,16 @@ app.get('/api/health', async (_req, res) => {
     res.status(503).json({ status: 'degraded', database: 'disconnected', error: err.message })
   }
 })
+
+// Serve built React SPA in production (single-origin hosting)
+const clientDistPath = path.resolve(__dirname, '../../client/dist')
+if (ENV.NODE_ENV === 'production' && fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath))
+  app.get('/{*splat}', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next()
+    res.sendFile(path.join(clientDistPath, 'index.html'))
+  })
+}
 
 app.listen(PORT, () => {
   console.log(`🎬 EngiRate server running on port ${PORT} [Mode: ${ENV.NODE_ENV}]`)
