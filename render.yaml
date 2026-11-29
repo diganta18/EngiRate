@@ -3,7 +3,7 @@ services:
     name: engirate
     runtime: node
     plan: free
-    buildCommand: npm install && npm --prefix client install && npm --prefix server install && npm --prefix server run db:generate && npm run build
+    buildCommand: npm install --include=dev && npm --prefix client install --include=dev && npm --prefix server install --include=dev && npm --prefix server run db:generate && npm run build
     startCommand: node server/dist/index.js
     healthCheckPath: /api/health
     envVars:
