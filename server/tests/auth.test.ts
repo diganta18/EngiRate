@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { signToken, verifyToken } from '../src/lib/auth'
+import { describe, it, expect, vi } from 'vitest'
+import { signToken, verifyToken, csrfProtection } from '../src/lib/auth'
 
 describe('JWT Auth Token Utilities', () => {
   it('signs and verifies a valid user payload', () => {
@@ -21,5 +21,35 @@ describe('JWT Auth Token Utilities', () => {
 
     expect(() => verifyToken(tampered)).toThrow()
     expect(() => verifyToken('not.a.valid.jwt')).toThrow()
+  })
+})
+
+describe('Double-Submit CSRF Protection Middleware', () => {
+  it('blocks state-changing POST requests without a matching X-CSRF-Token header', () => {
+    const req: any = { method: 'POST', cookies: { csrf_token: 'abc123' }, headers: {} }
+    const json = vi.fn()
+    const status = vi.fn(() => ({ json }))
+    const res: any = { status, cookie: vi.fn() }
+    const next = vi.fn()
+
+    csrfProtection(req, res, next)
+
+    expect(status).toHaveBeenCalledWith(403)
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  it('allows state-changing POST requests when cookie and header CSRF tokens match', () => {
+    const token = 'deadbeefcafebabe12345678'
+    const req: any = {
+      method: 'POST',
+      cookies: { csrf_token: token },
+      headers: { 'x-csrf-token': token },
+    }
+    const res: any = { status: vi.fn(), cookie: vi.fn() }
+    const next = vi.fn()
+
+    csrfProtection(req, res, next)
+
+    expect(next).toHaveBeenCalledOnce()
   })
 })
