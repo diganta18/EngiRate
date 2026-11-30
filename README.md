@@ -1,5 +1,8 @@
 # 🎬 EngiRate — The B.Tech Engineering Cinema Journal
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-engirate.onrender.com-15803D?style=for-the-badge)](https://engirate.onrender.com)
+
+> **Live App:** **[https://engirate.onrender.com](https://engirate.onrender.com)**  
 > **Letterboxd meets IMDb for B.Tech engineering subjects.**  
 > Deadpan editorial aesthetics. Brutally honest 4-axis ratings. Zero meme clutter.
 
