@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Subject, Rating, StatusTag } from '../types'
 import { ratingsApi } from '../lib/api'
 import { X, AlertCircle } from 'lucide-react'
@@ -48,6 +48,14 @@ export const RatingModal: React.FC<RatingModalProps> = ({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
   const toggleGenre = (genre: string) => {
     if (genres.includes(genre)) {
       setGenres(genres.filter((g) => g !== genre))
@@ -82,7 +90,12 @@ export const RatingModal: React.FC<RatingModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rating-modal-title"
+    >
       <div className="relative w-full max-w-xl bg-[#FAF8F5] border border-[#141414] p-5 sm:p-7 shadow-2xl rounded-sm my-8">
         {/* Close Button */}
         <button
@@ -105,7 +118,7 @@ export const RatingModal: React.FC<RatingModalProps> = ({
               </span>
             )}
           </div>
-          <h2 className="font-serif text-2xl font-bold text-[#141414] tracking-tight mt-0.5">
+          <h2 id="rating-modal-title" className="font-serif text-2xl font-bold text-[#141414] tracking-tight mt-0.5">
             Rate {subject.title} ({subject.acronym})
           </h2>
         </div>
@@ -142,6 +155,7 @@ export const RatingModal: React.FC<RatingModalProps> = ({
                 min="1"
                 max="10"
                 value={overall}
+                aria-label="Overall Cinema rating from 1 to 10"
                 onChange={(e) => setOverall(parseInt(e.target.value))}
                 className="w-full h-1.5 bg-[#E6E2DA] rounded-lg appearance-none cursor-pointer"
               />
@@ -158,6 +172,7 @@ export const RatingModal: React.FC<RatingModalProps> = ({
                 min="1"
                 max="10"
                 value={survival}
+                aria-label="One-Night Survival rating from 1 to 10"
                 onChange={(e) => setSurvival(parseInt(e.target.value))}
                 className="w-full h-1.5 bg-[#E6E2DA] rounded-lg appearance-none cursor-pointer"
               />
@@ -174,6 +189,7 @@ export const RatingModal: React.FC<RatingModalProps> = ({
                 min="1"
                 max="10"
                 value={brainMelt}
+                aria-label="Brain Melt Index rating from 1 to 10"
                 onChange={(e) => setBrainMelt(parseInt(e.target.value))}
                 className="w-full h-1.5 bg-[#E6E2DA] rounded-lg appearance-none cursor-pointer"
               />
@@ -190,6 +206,7 @@ export const RatingModal: React.FC<RatingModalProps> = ({
                 min="1"
                 max="10"
                 value={realValue}
+                aria-label="Real Value vs Yap rating from 1 to 10"
                 onChange={(e) => setRealValue(parseInt(e.target.value))}
                 className="w-full h-1.5 bg-[#E6E2DA] rounded-lg appearance-none cursor-pointer"
               />
