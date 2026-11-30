@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma'
 import { requireAuth, optionalAuth } from '../lib/auth'
 
 const router = Router()
+export const resourceActionsRouter = Router()
 
 export const RESOURCE_TYPES = ['YouTube', 'Notes', 'CrashCourse', 'PYQ'] as const
 
@@ -69,7 +70,7 @@ router.post('/:subjectId/resources', requireAuth, async (req, res) => {
 })
 
 // POST /api/resources/:resourceId/upvote
-router.post('/:resourceId/upvote', requireAuth, async (req, res) => {
+resourceActionsRouter.post('/:resourceId/upvote', requireAuth, async (req, res) => {
   const resourceId = parseInt(req.params.resourceId as string, 10)
 
   const resource = await prisma.studyResource.update({

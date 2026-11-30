@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma'
 import { requireAuth, optionalAuth } from '../lib/auth'
 
 const router = Router()
+export const creditActionsRouter = Router()
 
 export const ROLES = ['Starring', 'Supporting Cast', 'Main Villain', 'Plot Twist'] as const
 
@@ -64,7 +65,7 @@ router.post('/:subjectId/credits', requireAuth, async (req, res) => {
 })
 
 // POST /api/credits/:creditId/upvote
-router.post('/:creditId/upvote', requireAuth, async (req, res) => {
+creditActionsRouter.post('/:creditId/upvote', requireAuth, async (req, res) => {
   const creditId = parseInt(req.params.creditId as string, 10)
 
   const credit = await prisma.memeCredit.update({

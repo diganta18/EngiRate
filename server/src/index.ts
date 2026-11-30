@@ -20,11 +20,11 @@ import reportsRouter from './routes/reports'
 import adminRouter from './routes/admin'
 import eventsRouter from './routes/events'
 import archetypesRouter from './routes/archetypes'
-import creditsRouter from './routes/credits'
+import creditsRouter, { creditActionsRouter } from './routes/credits'
 import compareRouter from './routes/compare'
 import listsRouter from './routes/lists'
 import forecastRouter from './routes/forecast'
-import resourcesRouter from './routes/resources'
+import resourcesRouter, { resourceActionsRouter } from './routes/resources'
 
 const app = express()
 const PORT = ENV.PORT
@@ -70,12 +70,12 @@ app.use('/api/auth', authLimiter, authRouter)
 app.use('/api/subjects', subjectsRouter)
 app.use('/api/subjects', archetypesRouter)
 app.use('/api/subjects', creditsRouter)
-app.use('/api/credits', creditsRouter)
+app.use('/api/credits', creditActionsRouter)
 app.use('/api/compare', compareRouter)
 app.use('/api/lists', listsRouter)
 app.use('/api/forecast', forecastLimiter, forecastRouter)
 app.use('/api/subjects', resourcesRouter)
-app.use('/api/resources', resourcesRouter)
+app.use('/api/resources', resourceActionsRouter)
 app.use('/api/ratings', rateLimiter, ratingsRouter)
 app.use('/api/reviews', reviewLimiter, reviewsRouter)
 app.use('/api/charts', chartsRouter)
