@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { DirectorsCut } from '../types'
 import { X, Clapperboard, AlertTriangle, Users, BarChart3, ShieldAlert } from 'lucide-react'
@@ -18,6 +18,15 @@ export const DirectorsCutModal: React.FC<DirectorsCutModalProps> = ({
   subjectAcronym,
   directorsCut,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const { scoreStddev, variance, voteCounts, branchBreakdown, statusTagCounts, totalVotes } = directorsCut
@@ -35,7 +44,12 @@ export const DirectorsCutModal: React.FC<DirectorsCutModalProps> = ({
   const casualtyTotal = Object.values(statusTagCounts).reduce((a, b) => a + b, 0) || 1
 
   return createPortal(
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="directors-cut-title"
+    >
       <div className="paper-card w-full max-w-2xl bg-[#0A0A0A] text-[#FAF8F5] p-6 sm:p-8 rounded-sm shadow-2xl border border-neutral-800 space-y-6 my-auto max-h-[90vh] overflow-y-auto">
         {/* Film Slate Header */}
         <div className="border-b border-neutral-800 pb-4 flex items-start justify-between">
@@ -49,7 +63,7 @@ export const DirectorsCutModal: React.FC<DirectorsCutModalProps> = ({
                 Easter Egg Unlocked (3x Click)
               </span>
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#FAF8F5]">
+            <h2 id="directors-cut-title" className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#FAF8F5]">
               {subjectTitle} ({subjectAcronym})
             </h2>
             <p className="font-mono text-xs text-neutral-400 mt-1">
@@ -59,6 +73,7 @@ export const DirectorsCutModal: React.FC<DirectorsCutModalProps> = ({
 
           <button
             onClick={onClose}
+            aria-label="Close modal"
             className="text-neutral-400 hover:text-white p-1 rounded-sm transition-colors"
           >
             <X className="w-5 h-5" />

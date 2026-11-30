@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../context/AuthContext'
 import { X, Send, Film, AlertCircle, CheckCircle } from 'lucide-react'
@@ -37,6 +37,15 @@ export const SubmitSubjectModal: React.FC<SubmitSubjectModalProps> = ({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
@@ -107,14 +116,19 @@ export const SubmitSubjectModal: React.FC<SubmitSubjectModalProps> = ({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="propose-subject-title"
+    >
       <div className="paper-card w-full max-w-lg bg-white p-6 sm:p-7 rounded-sm shadow-2xl border border-[#E6E2DA] space-y-4 my-auto max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-[#E6E2DA] pb-3">
           <div>
             <div className="flex items-center gap-2">
               <Film className="w-4 h-4 text-amber-600" />
-              <h3 className="font-serif font-bold text-xl text-[#141414]">
+              <h3 id="propose-subject-title" className="font-serif font-bold text-xl text-[#141414]">
                 Propose a Missing Subject
               </h3>
             </div>
@@ -122,7 +136,7 @@ export const SubmitSubjectModal: React.FC<SubmitSubjectModalProps> = ({
               Crowd-sourced addition for your college curriculum or department
             </p>
           </div>
-          <button onClick={onClose} className="text-neutral-400 hover:text-black">
+          <button onClick={onClose} aria-label="Close modal" className="text-neutral-400 hover:text-black">
             <X className="w-5 h-5" />
           </button>
         </div>
