@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, Suspense, lazy } from 'react'
 import { AuthProvider } from './context/AuthContext'
 import { CompareProvider } from './context/CompareContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -8,13 +8,14 @@ import { AuthModal } from './components/AuthModal'
 import { ComparisonTray } from './components/ComparisonTray'
 import { HomePage } from './pages/HomePage'
 import { SubjectDetailPage } from './pages/SubjectDetailPage'
-import { ChartsPage } from './pages/ChartsPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { AdminPage } from './pages/AdminPage'
-import { ComparePage } from './pages/ComparePage'
-import { WatchlistsPage } from './pages/WatchlistsPage'
-import { WatchlistDetailPage } from './pages/WatchlistDetailPage'
-import { ForecastPage } from './pages/ForecastPage'
+
+const ChartsPage = lazy(() => import('./pages/ChartsPage').then(m => ({ default: m.ChartsPage })))
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })))
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })))
+const ComparePage = lazy(() => import('./pages/ComparePage').then(m => ({ default: m.ComparePage })))
+const WatchlistsPage = lazy(() => import('./pages/WatchlistsPage').then(m => ({ default: m.WatchlistsPage })))
+const WatchlistDetailPage = lazy(() => import('./pages/WatchlistDetailPage').then(m => ({ default: m.WatchlistDetailPage })))
+const ForecastPage = lazy(() => import('./pages/ForecastPage').then(m => ({ default: m.ForecastPage })))
 
 export const AppContent: React.FC = () => {
   const [currentPath, setCurrentPath] = useState(window.location.pathname)
@@ -126,7 +127,15 @@ export const AppContent: React.FC = () => {
 
       {/* Main Page Canvas */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {renderRoute()}
+        <Suspense
+          fallback={
+            <div className="py-24 text-center font-mono text-xs text-[#666660] tracking-wider uppercase">
+              Loading cinema reel...
+            </div>
+          }
+        >
+          {renderRoute()}
+        </Suspense>
       </main>
 
       {/* Floating Side-by-Side Comparison Tray */}
