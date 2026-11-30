@@ -86,7 +86,15 @@ npm --prefix server install
 ```
 
 ### 2. Configure Environment Variables
-Ensure Neon env vars (`DATABASE_URL` and `DATABASE_URL_UNPOOLED`) are in root `.env.local` (or `server/.env`), alongside `server/.env`:
+
+Copy the template and fill in your values:
+
+```bash
+cp server/.env.example server/.env
+```
+
+The key variables for local development (see `server/.env.example` for the complete list with descriptions):
+
 ```env
 DATABASE_URL="postgresql://..."
 DATABASE_URL_UNPOOLED="postgresql://..."
@@ -117,7 +125,11 @@ cd client && npm run dev
 ```
 Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
-### Pre-Seeded Test Accounts
+### Pre-Seeded Development Accounts
+
+> [!WARNING]
+> These credentials are **development-only**. They use intentionally weak passwords so contributors can explore the app without any setup. Do not use them on a customer-facing database. See `server/prisma/seed.ts` for details.
+
 | Role | Email | Password |
 |---|---|---|
 | **Admin** | `admin@engirate.app` | `admin123` |
@@ -140,4 +152,4 @@ npm test
 
 ## 🌐 Production Deployment
 
-EngiRate is ready for single-origin deployment (Express serves both `/api/*` and `client/dist`) using **Neon Postgres** + **Render** via [render.yaml](render.yaml). See [DEPLOY.md](DEPLOY.md) for full PostgreSQL, Docker, and cloud hosting instructions.
+EngiRate is deployed for single-origin hosting (Express serves both `/api/*` and `client/dist`) using **Neon Postgres** + **Render** via [render.yaml](render.yaml). See [DEPLOY.md](DEPLOY.md) for the full deployment guide including Docker and cloud hosting options.
