@@ -1,6 +1,8 @@
 # 🎬 EngiRate — The B.Tech Engineering Cinema Journal
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-engirate.onrender.com-15803D?style=for-the-badge)](https://engirate.onrender.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![CI](https://github.com/diganta18/EngiRate/actions/workflows/ci.yml/badge.svg)](https://github.com/diganta18/EngiRate/actions/workflows/ci.yml)
 
 > **Live App:** **[https://engirate.onrender.com](https://engirate.onrender.com)**  
 > **Letterboxd meets IMDb for B.Tech engineering subjects.**  
