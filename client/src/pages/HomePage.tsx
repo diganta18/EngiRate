@@ -21,33 +21,37 @@ export const HomePage: React.FC = () => {
   const [topPain, setTopPain] = useState<Subject[]>([])
 
   useEffect(() => {
-    // Fetch snapshots
-    chartsApi.getChart('hall-of-fame').then(res => setTopFame(res.subjects.slice(0, 3))).catch(() => {})
-    chartsApi.getChart('hall-of-pain').then(res => setTopPain(res.subjects.slice(0, 3))).catch(() => {})
+    let active = true
+    chartsApi.getChart('hall-of-fame').then(res => { if (active) setTopFame(res.subjects.slice(0, 3)) }).catch(() => {})
+    chartsApi.getChart('hall-of-pain').then(res => { if (active) setTopPain(res.subjects.slice(0, 3)) }).catch(() => {})
+    return () => { active = false }
   }, [])
 
   useEffect(() => {
-    fetchSubjects()
-  }, [dept, sem, type, sort, page])
-
-  const fetchSubjects = async () => {
-    setLoading(true)
-    try {
-      const res = await subjectsApi.getAll({
-        dept: dept || undefined,
-        sem: sem || undefined,
-        type: type || undefined,
-        sort,
-        page,
-      })
-      setSubjects(res.subjects)
-      setTotal(res.total)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
+    let active = true
+    const loadSubjects = async () => {
+      setLoading(true)
+      try {
+        const res = await subjectsApi.getAll({
+          dept: dept || undefined,
+          sem: sem || undefined,
+          type: type || undefined,
+          sort,
+          page,
+        })
+        if (active) {
+          setSubjects(res.subjects)
+          setTotal(res.total)
+        }
+      } catch (err) {
+        if (active) console.error(err)
+      } finally {
+        if (active) setLoading(false)
+      }
     }
-  }
+    loadSubjects()
+    return () => { active = false }
+  }, [dept, sem, type, sort, page])
 
   const departments = ['Common 1st Year', 'CSE', 'IT', 'ECE', 'EE', 'ME', 'Civil']
 
