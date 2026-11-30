@@ -481,7 +481,24 @@ const subjectRelations = [
 async function main() {
   console.log('🎬 Starting EngiRate seed...')
 
-  // Create admin user
+  // ─────────────────────────────────────────────────────────────────────────────
+  // ⚠️  DEVELOPMENT-ONLY CREDENTIALS — DO NOT USE IN PRODUCTION
+  //
+  //  The accounts below are seeded exclusively for local development and staging
+  //  environments.  They use weak, well-known passwords so contributors can test
+  //  the app without any setup.
+  //
+  //  Admin account  →  admin@engirate.app  /  admin123
+  //  Seed critics   →  critic1-5@seed.com  /  seed1234
+  //
+  //  In a real production database these accounts either should not exist or must
+  //  be created with strong secrets stored in a password manager.  The seed script
+  //  is intentionally idempotent (upsert) so re-running it in production does NOT
+  //  change an existing password — but do not run it against a live database that
+  //  has not been reviewed for these stubs.
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  // Create admin user (dev-only credentials — see warning above)
   const adminHash = await argon2.hash('admin123')
   await prisma.user.upsert({
     where: { email: 'admin@engirate.app' },
@@ -495,7 +512,7 @@ async function main() {
     }
   })
 
-  // Create seed users for reviews
+  // Create seed users for reviews (dev-only credentials — see warning above)
   const seedUsers = []
   const seedUserData = [
     { username: 'nightbefore_critic', email: 'critic1@seed.com', branch: 'CSE', gradYear: 2025, bio: 'Opens the syllabus at 11 PM. Every semester. Without fail.' },
