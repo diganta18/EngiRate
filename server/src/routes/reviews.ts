@@ -10,10 +10,20 @@ const REACTION_TYPES = ['felt_this', 'trauma', 'cap'] as const
 // GET /api/reviews/subjects/:subjectId - list reviews for a subject
 router.get('/subjects/:subjectId', optionalAuth, async (req, res) => {
   const subjectId = parseInt(req.params.subjectId as string, 10)
-  const { sort = 'recent', page = '1', limit = '10' } = req.query
+  if (!Number.isInteger(subjectId) || subjectId <= 0) {
+    return res.status(400).json({ error: 'Invalid subject ID' })
+  }
+
+  const { sort = 'recent', branch, page = '1', limit = '10' } = req.query
   const take = Math.min(50, Math.max(1, parseInt(limit as string, 10) || 10))
   const currentPage = Math.max(1, parseInt(page as string, 10) || 1)
   const skip = (currentPage - 1) * take
+
+  const branchFilter = typeof branch === 'string' && branch.trim() ? branch.trim() : undefined
+  const where: any = { subjectId, isHidden: false }
+  if (branchFilter) {
+    where.user = { branch: branchFilter }
+  }
 
   const orderBy: any = sort === 'top'
     ? { feltThisCount: 'desc' }
@@ -21,9 +31,9 @@ router.get('/subjects/:subjectId', optionalAuth, async (req, res) => {
     ? { traumaCount: 'desc' }
     : { createdAt: 'desc' }
 
-  const [reviews, total] = await Promise.all([
+  const [reviews, total, branchRows] = await Promise.all([
     prisma.review.findMany({
-      where: { subjectId, isHidden: false },
+      where,
       orderBy,
       take,
       skip,
@@ -32,8 +42,20 @@ router.get('/subjects/:subjectId', optionalAuth, async (req, res) => {
         rating: { select: { overall: true, survival: true, brainMelt: true, realValue: true, genres: true, statusTag: true } },
       }
     }),
-    prisma.review.count({ where: { subjectId, isHidden: false } })
+    prisma.review.count({ where }),
+    prisma.review.findMany({
+      where: { subjectId, isHidden: false, user: { branch: { not: null } } },
+      select: { user: { select: { branch: true } } },
+    })
   ])
+
+  const branches = Array.from(
+    new Set(
+      branchRows
+        .map((r) => r.user?.branch)
+        .filter((b): b is string => Boolean(b && b.trim()))
+    )
+  ).sort()
 
   const authUser = (req as any).user
   const enriched = await Promise.all(reviews.map(async (r) => {
@@ -50,7 +72,7 @@ router.get('/subjects/:subjectId', optionalAuth, async (req, res) => {
     }
   }))
 
-  res.json({ reviews: enriched, total, page: currentPage, pages: Math.ceil(total / take) })
+  res.json({ reviews: enriched, total, page: currentPage, pages: Math.ceil(total / take), branches })
 })
 
 // POST /api/reviews/:reviewId/react - toggle a reaction
