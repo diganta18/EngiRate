@@ -14,7 +14,7 @@ import { CastAndCrewSection } from '../components/CastAndCrewSection'
 import { SurvivalDrawer } from '../components/SurvivalDrawer'
 import { DirectorsCutModal } from '../components/DirectorsCutModal'
 import { CENSOR_META } from '../lib/posterTheme'
-import { Star, ArrowLeft, ArrowUpRight, Sparkles, Swords, Check } from 'lucide-react'
+import { Star, ArrowLeft, ArrowUpRight, Sparkles, Swords, Check, Share2, Users } from 'lucide-react'
 
 interface SubjectDetailPageProps {
   slug: string
@@ -42,6 +42,17 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
   const [censorClicks, setCensorClicks] = useState(0)
   const [lastCensorClickTime, setLastCensorClickTime] = useState(0)
   const [isDirectorsCutOpen, setIsDirectorsCutOpen] = useState(false)
+  const [copiedLink, setCopiedLink] = useState(false)
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopiedLink(true)
+      setTimeout(() => setCopiedLink(false), 2000)
+    } catch {
+      // Clipboard API unavailable in non-HTTPS contexts
+    }
+  }
 
   const handleCensorBadgeClick = () => {
     const now = Date.now()
@@ -241,7 +252,16 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
               </div>
 
               {/* Actions Area */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={handleCopyLink}
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-xs font-mono font-semibold transition-colors border bg-white border-[#E6E2DA] hover:border-black text-[#141414]"
+                  title="Copy subject link to share"
+                >
+                  {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Share2 className="w-3.5 h-3.5" />}
+                  <span>{copiedLink ? 'Copied' : 'Share'}</span>
+                </button>
+
                 <button
                   onClick={() => inCompare ? removeSubject(slug) : addSubject(slug)}
                   className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-sm text-xs font-mono font-semibold transition-colors border ${
@@ -326,6 +346,55 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
           <VibeHistogram distribution={histogram} />
         </div>
       </section>
+
+      {/* Departmental Branch Sentiment Breakdown */}
+      {data.directorsCut?.branchBreakdown && data.directorsCut.branchBreakdown.length > 0 && (() => {
+        const branches = data.directorsCut.branchBreakdown
+        const sortedByScore = [...branches].sort((a, b) => b.avgScore - a.avgScore)
+        const highest = sortedByScore[0]
+        const lowest = sortedByScore[sortedByScore.length - 1]
+        const delta = branches.length >= 2 ? (highest.avgScore - lowest.avgScore).toFixed(1) : null
+
+        return (
+          <section className="paper-card p-5 rounded-sm space-y-4">
+            <div className="border-b border-[#E6E2DA] pb-2 flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 className="font-serif font-bold text-base text-[#141414] flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#0A0A0A]" />
+                  <span>Departmental Branch Sentiment</span>
+                </h3>
+                <p className="text-[11px] font-mono text-[#666660]">
+                  Average Overall Cinema score segmented by reviewer branch
+                </p>
+              </div>
+              {delta && parseFloat(delta) > 0 && (
+                <span className="font-mono text-[10px] px-2.5 py-1 rounded-sm bg-[#FAF8F5] border border-[#E6E2DA] text-[#141414]">
+                  {highest.branch} ({highest.avgScore.toFixed(1)}) vs {lowest.branch} ({lowest.avgScore.toFixed(1)}) · Δ {delta}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {branches.map((b) => (
+                <div key={b.branch} className="p-3 bg-[#FAF8F5] border border-[#E6E2DA] rounded-sm space-y-1.5">
+                  <div className="flex items-center justify-between font-mono text-xs">
+                    <span className="font-semibold text-[#141414]">{b.branch}</span>
+                    <span className="text-[#666660]">
+                      <strong className="text-[#0A0A0A]">{b.avgScore.toFixed(1)}</strong>/10 · {b.count} {b.count === 1 ? 'vote' : 'votes'}
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#E6E2DA] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#0A0A0A] transition-all duration-300"
+                      style={{ width: `${Math.min(100, Math.max(0, (b.avgScore / 10) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      })()}
 
       {/* Shared Cinematic Universe Cross-References */}
       {cinemaLinks && cinemaLinks.length > 0 && (
