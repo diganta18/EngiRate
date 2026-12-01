@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { rateLimit } from 'express-rate-limit'
 import { prisma } from '../lib/prisma'
 import { optionalAuth, requireAuth } from '../lib/auth'
+import { buildSubjectWhere, computeBranchBreakdown } from '../lib/subjectAnalytics'
 
 const router = Router()
 
@@ -19,22 +20,7 @@ router.get('/', optionalAuth, async (req, res) => {
   const currentPage = Math.max(1, parseInt(page as string, 10) || 1)
   const skip = (currentPage - 1) * take
 
-  const where: any = { status: 'approved' }
-
-  if (dept) where.departments = { contains: dept as string }
-  if (year) where.typicalYear = parseInt(year as string)
-  if (sem) where.typicalSem = parseInt(sem as string)
-  if (type) where.subjectType = type as string
-  if (search) {
-    const q = (search as string).trim()
-    if (q) {
-      where.OR = [
-        { title: { contains: q, mode: 'insensitive' } },
-        { acronym: { contains: q, mode: 'insensitive' } },
-        { aliases: { contains: q, mode: 'insensitive' } },
-      ]
-    }
-  }
+  const where = buildSubjectWhere({ dept, year, sem, type, search })
 
   const orderBy: any = sort === 'brain_melt' ? { avgBrainMelt: 'desc' }
     : sort === 'survival' ? { avgSurvival: 'desc' }
@@ -162,18 +148,7 @@ router.get('/:slug', optionalAuth, async (req, res) => {
   }
 
   // Branch Breakdown
-  const branchMap: Record<string, { total: number; count: number }> = {}
-  allRatings.forEach(r => {
-    const branch = r.user?.branch || 'General / Other'
-    if (!branchMap[branch]) branchMap[branch] = { total: 0, count: 0 }
-    branchMap[branch].total += r.overall
-    branchMap[branch].count += 1
-  })
-  const branchBreakdown = Object.entries(branchMap).map(([branch, d]) => ({
-    branch,
-    avgScore: parseFloat((d.total / d.count).toFixed(2)),
-    count: d.count,
-  })).sort((a, b) => b.count - a.count)
+  const branchBreakdown = computeBranchBreakdown(allRatings)
 
   // Status Tag Breakdown (Casualty report)
   const statusTagCounts: Record<string, number> = {
