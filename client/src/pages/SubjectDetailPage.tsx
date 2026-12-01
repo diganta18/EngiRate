@@ -31,6 +31,8 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
   const [reviewsPages, setReviewsPages] = useState(1)
   const [loadingMoreReviews, setLoadingMoreReviews] = useState(false)
   const [reviewsSort, setReviewsSort] = useState<'recent' | 'top' | 'unhinged'>('top')
+  const [reviewsBranch, setReviewsBranch] = useState<string>('')
+  const [availableBranches, setAvailableBranches] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
 
   // Modals
@@ -73,12 +75,14 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
     let active = true
     const load = async () => {
       setLoading(true)
+      setData(null)
+      setReviewsBranch('')
       try {
         const res = await subjectsApi.getBySlug(slug)
         if (!active) return
         setData(res)
         setReviewsPage(1)
-        await fetchReviews(res.subject.id, 1, false)
+        await fetchReviews(res.subject.id, 1, false, '')
       } catch (err) {
         console.error(err)
       } finally {
@@ -96,18 +100,24 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
       setReviewsPage(1)
       fetchReviews(data.subject.id, 1, false)
     }
-  }, [reviewsSort])
+  }, [reviewsSort, reviewsBranch])
 
-  const fetchReviews = async (subjectId?: number, page = 1, append = false) => {
+  const fetchReviews = async (subjectId?: number, page = 1, append = false, branchOverride?: string) => {
     const id = subjectId ?? data?.subject?.id
     if (!id) return
+    const activeBranch = branchOverride !== undefined ? branchOverride : reviewsBranch
     try {
       if (append) setLoadingMoreReviews(true)
-      const res = await reviewsApi.getBySubject(id, { sort: reviewsSort, page })
+      const res = await reviewsApi.getBySubject(id, {
+        sort: reviewsSort,
+        branch: activeBranch || undefined,
+        page,
+      })
       setReviews((prev) => (append ? [...prev, ...res.reviews] : res.reviews))
       setReviewsTotal(res.total)
       setReviewsPage(res.page)
       setReviewsPages(res.pages)
+      if (res.branches) setAvailableBranches(res.branches)
     } catch (err) {
       console.error(err)
     } finally {
@@ -495,6 +505,36 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
             </button>
           </div>
         </div>
+
+        {/* Branch Filter Pills */}
+        {availableBranches.length > 0 && (
+          <div className="flex items-center gap-1.5 flex-wrap font-mono text-[11px]">
+            <span className="text-[#666660] mr-1">Branch:</span>
+            <button
+              onClick={() => setReviewsBranch('')}
+              className={`px-2.5 py-0.5 rounded-sm border transition-colors ${
+                reviewsBranch === ''
+                  ? 'bg-[#0A0A0A] text-[#FAF8F5] border-black'
+                  : 'bg-white text-[#666660] border-[#E6E2DA] hover:text-black'
+              }`}
+            >
+              All
+            </button>
+            {availableBranches.map((branch) => (
+              <button
+                key={branch}
+                onClick={() => setReviewsBranch(branch)}
+                className={`px-2.5 py-0.5 rounded-sm border transition-colors ${
+                  reviewsBranch === branch
+                    ? 'bg-[#0A0A0A] text-[#FAF8F5] border-black'
+                    : 'bg-white text-[#666660] border-[#E6E2DA] hover:text-black'
+                }`}
+              >
+                {branch}
+              </button>
+            ))}
+          </div>
+        )}
 
         {reviews.length === 0 ? (
           <div className="paper-card p-10 text-center rounded-sm space-y-2">

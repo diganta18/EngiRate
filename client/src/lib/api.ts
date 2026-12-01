@@ -84,11 +84,12 @@ export const ratingsApi = {
 
 // Reviews API
 export const reviewsApi = {
-  getBySubject: (subjectId: number, params: { sort?: 'recent' | 'top' | 'unhinged'; page?: number } = {}) => {
+  getBySubject: (subjectId: number, params: { sort?: 'recent' | 'top' | 'unhinged'; branch?: string; page?: number } = {}) => {
     const query = new URLSearchParams()
     if (params.sort) query.set('sort', params.sort)
+    if (params.branch) query.set('branch', params.branch)
     if (params.page) query.set('page', params.page.toString())
-    return request<{ reviews: Review[]; total: number; page: number; pages: number }>(`/reviews/subjects/${subjectId}?${query.toString()}`)
+    return request<{ reviews: Review[]; total: number; page: number; pages: number; branches?: string[] }>(`/reviews/subjects/${subjectId}?${query.toString()}`)
   },
   react: (reviewId: number, reactionType: 'felt_this' | 'trauma' | 'cap') =>
     request<{ toggled: boolean; reactionType: string }>(`/reviews/${reviewId}/react`, {
