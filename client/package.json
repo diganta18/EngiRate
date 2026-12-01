@@ -1,7 +1,10 @@
 {
-  "name": "client",
+  "name": "engirate-client",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "React 19 + Vite frontend SPA for EngiRate, the B.Tech subject cinema journal.",
+  "author": "Diganta",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

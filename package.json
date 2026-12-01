@@ -1,15 +1,29 @@
 {
   "name": "engirate",
   "version": "1.0.0",
-  "description": "",
+  "description": "Letterboxd meets IMDb for B.Tech engineering subjects — 4-axis ratings, Bayesian leaderboards, VS comparisons, and semester forecasts.",
   "main": "index.js",
   "scripts": {
     "build": "npm --prefix client run build && npm --prefix server run build",
     "test": "npm --prefix server test"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/diganta18/EngiRate.git"
+  },
+  "homepage": "https://engirate.onrender.com",
+  "keywords": [
+    "engineering",
+    "btech",
+    "reviews",
+    "bayesian-rating",
+    "react",
+    "express",
+    "prisma",
+    "postgresql"
+  ],
+  "author": "Diganta",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@neon/config": "^1.14.8",
