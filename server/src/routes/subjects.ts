@@ -26,12 +26,14 @@ router.get('/', optionalAuth, async (req, res) => {
   if (sem) where.typicalSem = parseInt(sem as string)
   if (type) where.subjectType = type as string
   if (search) {
-    const q = search as string
-    where.OR = [
-      { title: { contains: q } },
-      { acronym: { contains: q } },
-      { aliases: { contains: q } },
-    ]
+    const q = (search as string).trim()
+    if (q) {
+      where.OR = [
+        { title: { contains: q, mode: 'insensitive' } },
+        { acronym: { contains: q, mode: 'insensitive' } },
+        { aliases: { contains: q, mode: 'insensitive' } },
+      ]
+    }
   }
 
   const orderBy: any = sort === 'brain_melt' ? { avgBrainMelt: 'desc' }
@@ -44,7 +46,7 @@ router.get('/', optionalAuth, async (req, res) => {
     prisma.subject.count({ where })
   ])
 
-  res.json({ subjects, total, page: parseInt(page as string), pages: Math.ceil(total / take) })
+  res.json({ subjects, total, page: currentPage, pages: Math.ceil(total / take) })
 })
 
 // POST /api/subjects/submit - crowd-sourced subject submission (creates with status 'pending')

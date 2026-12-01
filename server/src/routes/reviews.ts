@@ -50,14 +50,22 @@ router.get('/subjects/:subjectId', optionalAuth, async (req, res) => {
     }
   }))
 
-  res.json({ reviews: enriched, total, page: parseInt(page as string), pages: Math.ceil(total / take) })
+  res.json({ reviews: enriched, total, page: currentPage, pages: Math.ceil(total / take) })
 })
 
 // POST /api/reviews/:reviewId/react - toggle a reaction
 router.post('/:reviewId/react', requireAuth, async (req, res) => {
   const user = (req as any).user
   const reviewId = parseInt(req.params.reviewId as string, 10)
-  const { reactionType } = z.object({ reactionType: z.enum(REACTION_TYPES) }).parse(req.body)
+  if (!Number.isInteger(reviewId) || reviewId <= 0) {
+    return res.status(400).json({ error: 'Invalid review ID' })
+  }
+
+  const parsed = z.object({ reactionType: z.enum(REACTION_TYPES) }).safeParse(req.body)
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() })
+  }
+  const { reactionType } = parsed.data
 
   const review = await prisma.review.findUnique({ where: { id: reviewId } })
   if (!review) return res.status(404).json({ error: 'Review not found' })
@@ -95,7 +103,15 @@ router.get('/:reviewId/comments', optionalAuth, async (req, res) => {
 router.post('/:reviewId/comments', requireAuth, async (req, res) => {
   const user = (req as any).user
   const reviewId = parseInt(req.params.reviewId as string, 10)
-  const { body } = z.object({ body: z.string().min(1).max(300) }).parse(req.body)
+  if (!Number.isInteger(reviewId) || reviewId <= 0) {
+    return res.status(400).json({ error: 'Invalid review ID' })
+  }
+
+  const parsed = z.object({ body: z.string().trim().min(1).max(300) }).safeParse(req.body)
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() })
+  }
+  const { body } = parsed.data
 
   const review = await prisma.review.findUnique({ where: { id: reviewId } })
   if (!review) return res.status(404).json({ error: 'Review not found' })
