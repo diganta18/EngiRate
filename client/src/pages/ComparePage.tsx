@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Subject } from '../types'
+import { useTheme } from '../context/ThemeContext'
 import { SubjectPoster } from '../components/SubjectPoster'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Legend, Tooltip } from 'recharts'
 import { Swords, ArrowLeft, AlertCircle } from 'lucide-react'
@@ -13,6 +14,7 @@ interface CompareData {
 const COLORS = ['#D97706', '#15803D', '#B91C1C', '#2563EB']
 
 export const ComparePage: React.FC = () => {
+  const { isTheater } = useTheme()
   const [data, setData] = useState<CompareData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -154,15 +156,15 @@ export const ComparePage: React.FC = () => {
         <div className="h-80 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-              <PolarGrid stroke="#E6E2DA" />
+              <PolarGrid stroke={isTheater ? '#2B2B33' : '#E6E2DA'} />
               <PolarAngleAxis
                 dataKey="metric"
-                tick={{ fill: '#141414', fontSize: 11, fontFamily: 'Playfair Display', fontWeight: 600 }}
+                tick={{ fill: isTheater ? '#F4F1EA' : '#141414', fontSize: 11, fontFamily: 'Playfair Display', fontWeight: 600 }}
               />
               <PolarRadiusAxis
                 angle={30}
                 domain={[0, 10]}
-                tick={{ fill: '#666660', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                tick={{ fill: isTheater ? '#A1A19A' : '#666660', fontSize: 10, fontFamily: 'JetBrains Mono' }}
               />
               {subjects.map((sub, idx) => (
                 <Radar

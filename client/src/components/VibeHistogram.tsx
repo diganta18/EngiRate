@@ -1,11 +1,16 @@
 import React from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
+import { useTheme } from '../context/ThemeContext'
 
 interface VibeHistogramProps {
   distribution: Record<number, number>
 }
 
 export const VibeHistogram: React.FC<VibeHistogramProps> = ({ distribution = {} }) => {
+  const { isTheater } = useTheme()
+  const axisStroke = isTheater ? '#2B2B33' : '#E6E2DA'
+  const tickColor = isTheater ? '#A1A19A' : '#666660'
+  const neutralBarColor = isTheater ? '#A8A29E' : '#44403C'
   const data = Array.from({ length: 10 }, (_, i) => {
     const score = i + 1
     return {
@@ -33,14 +38,14 @@ export const VibeHistogram: React.FC<VibeHistogramProps> = ({ distribution = {} 
             <XAxis
               dataKey="score"
               tickLine={false}
-              axisLine={{ stroke: '#E6E2DA' }}
-              tick={{ fontSize: 10, fill: '#666660', fontFamily: 'JetBrains Mono' }}
+              axisLine={{ stroke: axisStroke }}
+              tick={{ fontSize: 10, fill: tickColor, fontFamily: 'JetBrains Mono' }}
             />
             <YAxis
               allowDecimals={false}
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 9, fill: '#666660', fontFamily: 'JetBrains Mono' }}
+              tick={{ fontSize: 9, fill: tickColor, fontFamily: 'JetBrains Mono' }}
             />
             <Tooltip
               content={({ active, payload }) => {
@@ -58,7 +63,7 @@ export const VibeHistogram: React.FC<VibeHistogramProps> = ({ distribution = {} 
               {data.map((entry) => (
                 <Cell
                   key={`cell-${entry.score}`}
-                  fill={parseInt(entry.score) >= 8 ? '#D97706' : parseInt(entry.score) <= 3 ? '#B91C1C' : '#44403C'}
+                  fill={parseInt(entry.score) >= 8 ? '#D97706' : parseInt(entry.score) <= 3 ? '#B91C1C' : neutralBarColor}
                   opacity={0.85}
                 />
               ))}
