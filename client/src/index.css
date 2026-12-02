@@ -55,6 +55,11 @@
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* Custom styling for editorial paper aesthetic */
@@ -149,7 +154,7 @@ input[type=range] {
   accent-color: var(--black);
 }
 
-/* Custom ink stamp effect for censor ratings */
+  /* Custom ink stamp effect for censor ratings */
 .censor-stamp {
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -159,4 +164,65 @@ input[type=range] {
   padding: 2px 6px;
   display: inline-block;
   transform: rotate(-1.5deg);
+}
+
+/* Editorial dropdown entrance animation & custom scrollbar */
+@keyframes editorialDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.editorial-dropdown-panel {
+  transform-origin: top center;
+  animation: editorialDropdownIn 170ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.editorial-dropdown-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editorial-dropdown-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editorial-dropdown-panel::-webkit-scrollbar-thumb {
+  background-color: var(--border-elevated);
+  border-radius: 3px;
+}
+
+/* Printable exam survival & forecast sheets */
+@media print {
+  :root,
+  html[data-theme="theater"] {
+    --canvas: #FFFFFF !important;
+    --card: #FFFFFF !important;
+    --border: #D4D4D4 !important;
+    --text-primary: #000000 !important;
+    --text-secondary: #404040 !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .paper-card,
+  .paper-card-elevated {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
 }
