@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Subject } from '../types'
 import { subjectsApi, chartsApi } from '../lib/api'
 import { SubjectPoster } from '../components/SubjectPoster'
+import { EditorialSelect } from '../components/EditorialSelect'
 import { ArrowRight, Flame, Trophy } from 'lucide-react'
 
 export const HomePage: React.FC = () => {
@@ -198,68 +199,69 @@ export const HomePage: React.FC = () => {
           {/* Filter Controls */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Dept Filter */}
-            <select
+            <EditorialSelect
+              ariaLabel="Filter by Branch"
               value={dept}
-              onChange={(e) => {
-                setDept(e.target.value)
+              onChange={(val) => {
+                setDept(val)
                 setPage(1)
               }}
-              className="text-xs font-mono bg-white border border-[#E6E2DA] rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-black"
-            >
-              <option value="">All Branches</option>
-              {departments.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'All Branches' },
+                ...departments.map((d) => ({ value: d, label: d })),
+              ]}
+            />
 
             {/* Semester Filter */}
-            <select
+            <EditorialSelect
+              ariaLabel="Filter by Semester"
               value={sem}
-              onChange={(e) => {
-                setSem(e.target.value)
+              onChange={(val) => {
+                setSem(val)
                 setPage(1)
               }}
-              className="text-xs font-mono bg-white border border-[#E6E2DA] rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-black"
-            >
-              <option value="">All Semesters</option>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                <option key={s} value={s}>
-                  Sem {s}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'All Semesters' },
+                ...[1, 2, 3, 4, 5, 6, 7, 8].map((s) => ({
+                  value: String(s),
+                  label: `Sem 0${s}`,
+                })),
+              ]}
+            />
 
             {/* Type Filter */}
-            <select
+            <EditorialSelect
+              ariaLabel="Filter by Subject Type"
               value={type}
-              onChange={(e) => {
-                setType(e.target.value)
+              onChange={(val) => {
+                setType(val)
                 setPage(1)
               }}
-              className="text-xs font-mono bg-white border border-[#E6E2DA] rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-black"
-            >
-              <option value="">All Types</option>
-              <option value="Core">Core</option>
-              <option value="Elective">Elective</option>
-              <option value="Lab">Lab</option>
-            </select>
+              options={[
+                { value: '', label: 'All Types' },
+                { value: 'Core', label: 'Core' },
+                { value: 'Elective', label: 'Elective' },
+                { value: 'Lab', label: 'Lab' },
+              ]}
+            />
 
             {/* Sort Order */}
-            <select
+            <EditorialSelect
+              ariaLabel="Sort Subjects"
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value)
+              align="right"
+              emphasize
+              onChange={(val) => {
+                setSort(val)
                 setPage(1)
               }}
-              className="text-xs font-mono bg-white border border-[#E6E2DA] rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-black font-semibold text-neutral-800"
-            >
-              <option value="weighted">Bayesian Weighted Score</option>
-              <option value="brain_melt">Highest Brain Melt</option>
-              <option value="survival">Highest 1-Night Survival</option>
-              <option value="votes">Most Community Votes</option>
-            </select>
+              options={[
+                { value: 'weighted', label: 'Bayesian Weighted Score' },
+                { value: 'brain_melt', label: 'Highest Brain Melt' },
+                { value: 'survival', label: 'Highest 1-Night Survival' },
+                { value: 'votes', label: 'Most Community Votes' },
+              ]}
+            />
           </div>
         </div>
 
