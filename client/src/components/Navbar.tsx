@@ -17,7 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#E6E2DA]">
+    <header className="no-print sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#E6E2DA]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Left: Deadpan Editorial Logo */}
         <div className="flex items-center gap-6">
@@ -108,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' 
           {/* Search Trigger */}
           <button
             onClick={onOpenSearch}
-            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-[#E6E2DA] hover:border-neutral-400 rounded-sm text-xs font-mono text-[#666660] transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-[#E6E2DA] hover:border-neutral-400 rounded-sm text-xs font-mono text-[#666660] transition-colors cursor-pointer"
             title="Search subjects by name or alias (OS, DSA, M3...)"
           >
             <Search className="w-3.5 h-3.5 text-neutral-400" />
@@ -130,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' 
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-[#E6E2DA] shadow-xl rounded-sm py-1.5 text-xs font-mono z-50">
+                <div className="editorial-dropdown-panel absolute right-0 mt-2 w-48 bg-white border border-[#E6E2DA] shadow-xl rounded-sm py-1.5 text-xs font-mono z-50">
                   <div className="px-3 py-1.5 border-b border-[#E6E2DA] text-[#666660] text-[10px]">
                     Signed in as <strong className="text-black block text-xs">@{user.username}</strong>
                   </div>
@@ -235,6 +235,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' 
           >
             <Plus className="w-3.5 h-3.5 text-amber-600" />
             <span>Propose Missing Subject</span>
+          </button>
+          <button
+            onClick={toggleTheme}
+            className="w-full text-left flex items-center gap-1.5 py-1.5 text-[#141414] font-semibold"
+          >
+            {isTheater ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-[#666660]" />}
+            <span>{isTheater ? 'Switch to Light Mode' : 'Switch to Theater Mode'}</span>
           </button>
         </nav>
       )}
