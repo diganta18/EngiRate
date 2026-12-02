@@ -51,7 +51,12 @@ export const InstantSearchModal: React.FC<InstantSearchModalProps> = ({ isOpen, 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 sm:pt-24 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 sm:pt-24 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search engineering subjects"
+    >
       <div className="relative w-full max-w-xl bg-white border border-[#141414] shadow-2xl rounded-sm overflow-hidden">
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 p-3.5 border-b border-[#E6E2DA] bg-[#FAF8F5]">
@@ -67,14 +72,14 @@ export const InstantSearchModal: React.FC<InstantSearchModalProps> = ({ isOpen, 
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 text-neutral-400 hover:text-black transition-colors"
+              className="p-1 text-neutral-400 hover:text-black transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="text-xs font-mono text-[#666660] hover:text-black px-2 py-1 border border-[#E6E2DA] rounded-sm bg-white"
+            className="text-xs font-mono text-[#666660] hover:text-black px-2 py-1 border border-[#E6E2DA] rounded-sm bg-white cursor-pointer"
           >
             ESC
           </button>
