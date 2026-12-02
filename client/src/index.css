@@ -4,14 +4,39 @@
   :root {
     --canvas: #FAF8F5;
     --card: #FFFFFF;
+    --surface-muted: #F5F2EC;
     --border: #E6E2DA;
+    --border-elevated: #DFD9CF;
     --text-primary: #141414;
     --text-secondary: #666660;
     --black: #0A0A0A;
+    --cta-bg: #0A0A0A;
+    --cta-text: #FAF8F5;
     --amber: #D97706;
     --crimson: #B91C1C;
     --forest: #15803D;
     --stone: #78716C;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.015);
+    --shadow-elevated: 0 2px 8px rgba(0, 0, 0, 0.04), 0 12px 28px rgba(0, 0, 0, 0.03);
+  }
+
+  html[data-theme="theater"] {
+    --canvas: #0D0D0F;
+    --card: #16161A;
+    --surface-muted: #1E1E24;
+    --border: #2B2B33;
+    --border-elevated: #363640;
+    --text-primary: #F4F1EA;
+    --text-secondary: #A1A19A;
+    --black: #F4F1EA;
+    --cta-bg: #F4F1EA;
+    --cta-text: #0D0D0F;
+    --amber: #F59E0B;
+    --crimson: #EF4444;
+    --forest: #22C55E;
+    --stone: #A8A29E;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.25);
+    --shadow-elevated: 0 4px 14px rgba(0, 0, 0, 0.45), 0 16px 36px rgba(0, 0, 0, 0.35);
   }
 
   body {
@@ -20,6 +45,7 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   h1, h2, h3, .font-serif {
@@ -33,24 +59,94 @@
 
 /* Custom styling for editorial paper aesthetic */
 .paper-border {
-  border-color: #E6E2DA;
+  border-color: var(--border);
 }
 
 .paper-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E6E2DA;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.015);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
 }
 
 .paper-card-elevated {
-  background-color: #FFFFFF;
-  border: 1px solid #DFD9CF;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 12px 28px rgba(0, 0, 0, 0.03);
+  background-color: var(--card);
+  border: 1px solid var(--border-elevated);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Theater Mode adaptive overrides for editorial light-token classes */
+html[data-theme="theater"] .bg-\[\#FAF8F5\],
+html[data-theme="theater"] .bg-\[\#FAF8F5\]\/90,
+html[data-theme="theater"] .bg-\[\#FAF8F5\]\/80,
+html[data-theme="theater"] .bg-\[\#FAF8F5\]\/60 {
+  background-color: var(--canvas) !important;
+}
+
+html[data-theme="theater"] .bg-white,
+html[data-theme="theater"] .bg-neutral-50 {
+  background-color: var(--card) !important;
+}
+
+html[data-theme="theater"] .bg-neutral-100 {
+  background-color: var(--surface-muted) !important;
+}
+
+html[data-theme="theater"] .border-\[\#E6E2DA\],
+html[data-theme="theater"] .border-\[\#E6E2DA\]\/80,
+html[data-theme="theater"] .border-neutral-300 {
+  border-color: var(--border) !important;
+}
+
+html[data-theme="theater"] .divide-\[\#E6E2DA\] > :not(:last-child) {
+  border-color: var(--border) !important;
+}
+
+html[data-theme="theater"] .text-\[\#141414\],
+html[data-theme="theater"] .text-black,
+html[data-theme="theater"] .text-neutral-800,
+html[data-theme="theater"] .text-neutral-700 {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="theater"] .text-\[\#666660\],
+html[data-theme="theater"] .text-\[\#44403C\],
+html[data-theme="theater"] .text-neutral-500 {
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme="theater"] button.bg-\[\#0A0A0A\],
+html[data-theme="theater"] a.bg-\[\#0A0A0A\],
+html[data-theme="theater"] span.bg-\[\#0A0A0A\] {
+  background-color: var(--cta-bg) !important;
+  color: var(--cta-text) !important;
+}
+
+html[data-theme="theater"] button.bg-\[\#0A0A0A\] .text-\[\#FAF8F5\],
+html[data-theme="theater"] a.bg-\[\#0A0A0A\] .text-\[\#FAF8F5\] {
+  color: var(--cta-text) !important;
+}
+
+html[data-theme="theater"] div.bg-\[\#0A0A0A\] {
+  background-color: #111115 !important;
+  color: #F4F1EA !important;
+  border-color: var(--border-elevated) !important;
+}
+
+html[data-theme="theater"] .hover\:border-black:hover {
+  border-color: var(--text-primary) !important;
+}
+
+html[data-theme="theater"] .hover\:text-black:hover {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="theater"] .hover\:bg-\[\#FAF8F5\]:hover {
+  background-color: var(--surface-muted) !important;
 }
 
 /* Custom slider aesthetics */
 input[type=range] {
-  accent-color: #0A0A0A;
+  accent-color: var(--black);
 }
 
 /* Custom ink stamp effect for censor ratings */
