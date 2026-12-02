@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react'
 import { AuthProvider } from './context/AuthContext'
 import { CompareProvider } from './context/CompareContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Navbar } from './components/Navbar'
 import { InstantSearchModal } from './components/InstantSearchModal'
@@ -121,7 +122,7 @@ export const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#141414]">
+    <div className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--text-primary)]">
       {/* Editorial Masthead Navbar */}
       <Navbar onOpenSearch={() => setIsSearchOpen(true)} currentPath={currentPath} />
 
@@ -142,7 +143,7 @@ export const AppContent: React.FC = () => {
       <ComparisonTray />
 
       {/* Editorial Colophon / Footer */}
-      <footer className="border-t border-[#E6E2DA] bg-[#FAF8F5] mt-16 py-8">
+      <footer className="border-t border-[var(--border)] bg-[var(--canvas)] mt-16 py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#666660]">
           <div className="flex items-center gap-2">
             <span className="font-serif font-bold text-black text-sm">ENGIRATE</span>
@@ -167,11 +168,13 @@ export const AppContent: React.FC = () => {
 export default function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <CompareProvider>
-          <AppContent />
-        </CompareProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <CompareProvider>
+            <AppContent />
+          </CompareProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   )
 }

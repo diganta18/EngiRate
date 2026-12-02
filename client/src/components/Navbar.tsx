@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { Search, User, LogOut, ShieldCheck, Film, Plus, Sparkles, Menu, X } from 'lucide-react'
+import { useTheme } from '../context/ThemeContext'
+import { Search, User, LogOut, ShieldCheck, Film, Plus, Sparkles, Menu, X, Sun, Moon } from 'lucide-react'
 import { SubmitSubjectModal } from './SubmitSubjectModal'
 
 interface NavbarProps {
@@ -10,6 +11,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' }) => {
   const { user, logout, openAuthModal } = useAuth()
+  const { isTheater, toggleTheme } = useTheme()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [isSubmitOpen, setIsSubmitOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -19,8 +21,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Left: Deadpan Editorial Logo */}
         <div className="flex items-center gap-6">
+          {/* Brand Mark */}
           <a href="/" className="flex items-center gap-2 group">
-            <div className="w-7 h-7 bg-[#0A0A0A] rounded-xs flex items-center justify-center text-[#FAF8F5] font-serif font-bold text-base shadow-xs group-hover:bg-neutral-800 transition-colors">
+            <div className="w-7 h-7 bg-[var(--cta-bg)] rounded-xs flex items-center justify-center text-[var(--cta-text)] font-serif font-bold text-base shadow-xs transition-colors">
               E
             </div>
             <div>
@@ -84,6 +87,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch, currentPath = '/' 
           >
             <Plus className="w-3 h-3 text-amber-600" />
             <span>Propose</span>
+          </button>
+
+          {/* Theater Mode Toggle */}
+          <button
+            onClick={toggleTheme}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E6E2DA] hover:border-black rounded-sm text-xs font-mono text-[#141414] transition-colors"
+            aria-pressed={isTheater}
+            aria-label={isTheater ? 'Switch to Alabaster Light mode' : 'Switch to Obsidian Theater mode'}
+            title={isTheater ? 'Alabaster Light mode (T)' : 'Obsidian Theater mode (T)'}
+          >
+            {isTheater ? (
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[#666660]" />
+            )}
+            <span className="hidden lg:inline">{isTheater ? 'Light' : 'Theater'}</span>
           </button>
 
           {/* Search Trigger */}
