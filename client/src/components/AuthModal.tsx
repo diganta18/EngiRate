@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { EditorialSelect } from './EditorialSelect'
 import { X, AlertCircle } from 'lucide-react'
 
 export const AuthModal: React.FC = () => {
@@ -21,10 +22,20 @@ export const AuthModal: React.FC = () => {
   const [submitting, setSubmitting] = useState(false)
 
   // Sync tab with context
-  React.useEffect(() => {
+  useEffect(() => {
     setTab(authModalTab)
     setError(null)
   }, [authModalTab, isAuthModalOpen])
+
+  // Dismiss on Escape
+  useEffect(() => {
+    if (!isAuthModalOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAuthModal()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isAuthModalOpen, closeAuthModal])
 
   if (!isAuthModalOpen) return null
 
@@ -61,10 +72,16 @@ export const AuthModal: React.FC = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sign in or register for EngiRate"
+    >
       <div className="relative w-full max-w-md bg-[#FAF8F5] border border-[#141414] shadow-2xl rounded-sm p-6 sm:p-8">
         <button
           onClick={closeAuthModal}
+          aria-label="Close authentication dialog"
           className="absolute top-4 right-4 p-1.5 text-neutral-400 hover:text-black transition-colors rounded-sm"
         >
           <X className="w-5 h-5" />
@@ -212,19 +229,21 @@ export const AuthModal: React.FC = () => {
                 <label className="block text-xs font-mono uppercase tracking-wider text-[#141414]">
                   Branch
                 </label>
-                <select
+                <EditorialSelect
+                  ariaLabel="Select engineering branch"
+                  fullWidth
                   value={regBranch}
-                  onChange={(e) => setRegBranch(e.target.value)}
-                  className="w-full text-xs p-2 bg-white border border-[#E6E2DA] rounded-sm focus:outline-none focus:border-black font-mono"
-                >
-                  <option value="CSE">CSE</option>
-                  <option value="IT">IT</option>
-                  <option value="ECE">ECE</option>
-                  <option value="EE">EE</option>
-                  <option value="ME">ME</option>
-                  <option value="Civil">Civil</option>
-                  <option value="Common 1st Year">1st Year</option>
-                </select>
+                  onChange={setRegBranch}
+                  options={[
+                    { value: 'CSE', label: 'CSE' },
+                    { value: 'IT', label: 'IT' },
+                    { value: 'ECE', label: 'ECE' },
+                    { value: 'EE', label: 'EE' },
+                    { value: 'ME', label: 'ME' },
+                    { value: 'Civil', label: 'Civil' },
+                    { value: 'Common 1st Year', label: '1st Year' },
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">
