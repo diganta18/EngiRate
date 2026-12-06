@@ -2,17 +2,40 @@ import React, { useState, useEffect } from 'react'
 import { moderationApi } from '../lib/api'
 import { ShieldCheck, Check, Trash2, ArrowLeft, AlertTriangle, Film, CheckCircle2, XCircle } from 'lucide-react'
 
+interface AdminStats {
+  users: number
+  subjects: number
+  ratings: number
+  reviews: number
+  openReports: number
+}
+
 export const AdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'reports' | 'subjects'>('reports')
   const [reports, setReports] = useState<any[]>([])
   const [pendingSubjects, setPendingSubjects] = useState<any[]>([])
+  const [stats, setStats] = useState<AdminStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [confirmRejectId, setConfirmRejectId] = useState<number | null>(null)
 
   useEffect(() => {
     fetchReports()
     fetchPendingSubjects()
+    fetchStats()
   }, [])
+
+  const fetchStats = async () => {
+    try {
+      const res = await fetch('/api/admin/stats', { credentials: 'include' })
+      if (res.ok) {
+        setStats(await res.json())
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   const fetchReports = async () => {
     setLoading(true)
@@ -39,57 +62,73 @@ export const AdminPage: React.FC = () => {
   }
 
   const handleResolve = async (id: number, action: 'hide' | 'none') => {
+    setActionError(null)
     try {
       await moderationApi.resolveReport(id, 'resolved', action)
       setActionSuccess(`Report #${id} resolved (${action === 'hide' ? 'Content Hidden' : 'No Action'})`)
       setTimeout(() => setActionSuccess(null), 3000)
       fetchReports()
+      fetchStats()
     } catch (err: any) {
-      alert(err.message || 'Error resolving report')
+      setActionError(err.message || 'Error resolving report')
     }
   }
 
   const handleDismiss = async (id: number) => {
+    setActionError(null)
     try {
       await moderationApi.resolveReport(id, 'dismissed')
       setActionSuccess(`Report #${id} dismissed`)
       setTimeout(() => setActionSuccess(null), 3000)
       fetchReports()
+      fetchStats()
     } catch (err: any) {
-      alert(err.message || 'Error dismissing report')
+      setActionError(err.message || 'Error dismissing report')
     }
   }
 
   const handleApproveSubject = async (id: number, title: string) => {
+    setActionError(null)
     try {
       const res = await fetch(`/api/admin/subjects/${id}/approve`, {
         method: 'PATCH',
         credentials: 'include',
       })
-      if (res.ok) {
-        setActionSuccess(`Subject "${title}" approved and published to catalog!`)
-        setTimeout(() => setActionSuccess(null), 3500)
-        fetchPendingSubjects()
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || 'Error approving subject')
       }
+      setActionSuccess(`Subject "${title}" approved and published to catalog!`)
+      setTimeout(() => setActionSuccess(null), 3500)
+      fetchPendingSubjects()
+      fetchStats()
     } catch (err: any) {
-      alert(err.message || 'Error approving subject')
+      setActionError(err.message || 'Error approving subject')
     }
   }
 
   const handleRejectSubject = async (id: number, title: string) => {
-    if (!confirm(`Are you sure you want to reject and remove "${title}"?`)) return
+    if (confirmRejectId !== id) {
+      setConfirmRejectId(id)
+      return
+    }
+    setActionError(null)
+    setConfirmRejectId(null)
     try {
       const res = await fetch(`/api/admin/subjects/${id}`, {
         method: 'DELETE',
         credentials: 'include',
       })
-      if (res.ok) {
-        setActionSuccess(`Subject "${title}" rejected and deleted.`)
-        setTimeout(() => setActionSuccess(null), 3500)
-        fetchPendingSubjects()
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || 'Error deleting subject')
       }
+      setActionSuccess(`Subject "${title}" rejected and deleted.`)
+      setTimeout(() => setActionSuccess(null), 3500)
+      fetchPendingSubjects()
+      fetchStats()
     } catch (err: any) {
-      alert(err.message || 'Error deleting subject')
+      setActionError(err.message || 'Error deleting subject')
     }
   }
 
@@ -122,6 +161,37 @@ export const AdminPage: React.FC = () => {
       {actionSuccess && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-xs font-mono text-emerald-800 rounded-sm">
           {actionSuccess}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="p-3 bg-rose-50 border border-rose-200 text-xs font-mono text-rose-800 rounded-sm flex items-center justify-between gap-2">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} className="underline text-[11px]">
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Site-Wide Admin Metrics */}
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {[
+            { label: 'Accounts', value: stats.users },
+            { label: 'Subjects', value: stats.subjects },
+            { label: 'Ratings', value: stats.ratings },
+            { label: 'Reviews', value: stats.reviews },
+            { label: 'Open Reports', value: stats.openReports },
+          ].map((item) => (
+            <div key={item.label} className="paper-card p-3 rounded-sm text-center">
+              <span className="font-mono text-xl font-bold text-[#141414] block">
+                {item.value}
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#666660]">
+                {item.label}
+              </span>
+            </div>
+          ))}
         </div>
       )}
 
@@ -284,10 +354,17 @@ export const AdminPage: React.FC = () => {
                         </button>
                         <button
                           onClick={() => handleRejectSubject(s.id, s.title)}
-                          className="px-3.5 py-2 bg-neutral-100 hover:bg-red-50 hover:text-red-700 text-[#666660] border border-[#E6E2DA] text-xs font-mono rounded-sm transition-colors flex items-center gap-1.5"
+                          onBlur={() => {
+                            if (confirmRejectId === s.id) setConfirmRejectId(null)
+                          }}
+                          className={`px-3.5 py-2 border text-xs font-mono rounded-sm transition-colors flex items-center gap-1.5 ${
+                            confirmRejectId === s.id
+                              ? 'bg-red-700 text-white border-red-800 font-semibold'
+                              : 'bg-neutral-100 hover:bg-red-50 hover:text-red-700 text-[#666660] border-[#E6E2DA]'
+                          }`}
                         >
                           <XCircle className="w-3.5 h-3.5" />
-                          <span>Reject</span>
+                          <span>{confirmRejectId === s.id ? 'Confirm Reject?' : 'Reject'}</span>
                         </button>
                       </div>
                     </div>
