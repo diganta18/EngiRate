@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { Subject } from '../types'
 import { useAuth } from '../context/AuthContext'
 import { SubjectPoster } from '../components/SubjectPoster'
-import { Heart, ArrowLeft, Share2, Check } from 'lucide-react'
+import { formatWatchlistJson, downloadTextFile } from '../lib/exportData'
+import { Heart, ArrowLeft, Share2, Check, Download } from 'lucide-react'
 
 interface ListDetail {
   id: number
@@ -74,6 +75,18 @@ export const WatchlistDetailPage: React.FC<WatchlistDetailPageProps> = ({ slug }
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const handleExportJson = () => {
+    if (!list) return
+    const json = formatWatchlistJson({
+      title: list.title,
+      slug: list.slug,
+      description: list.description,
+      curator: { username: list.user.username, branch: list.user.branch },
+      subjects: list.subjects,
+    })
+    downloadTextFile(json, `engirate-watchlist-${list.slug}.json`, 'application/json')
+  }
+
   if (loading) {
     return (
       <div className="py-24 text-center font-mono text-xs text-[#666660]">
@@ -118,7 +131,7 @@ export const WatchlistDetailPage: React.FC<WatchlistDetailPageProps> = ({ slug }
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="no-print flex items-center gap-2 flex-wrap">
             <button
               onClick={handleLikeToggle}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm border text-xs font-mono transition-colors ${
@@ -129,6 +142,15 @@ export const WatchlistDetailPage: React.FC<WatchlistDetailPageProps> = ({ slug }
             >
               <Heart className={`w-3.5 h-3.5 ${list.hasLiked ? 'fill-rose-600 text-rose-600' : ''}`} />
               <span>{list.likesCount}</span>
+            </button>
+
+            <button
+              onClick={handleExportJson}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#E6E2DA] hover:border-black rounded-sm text-xs font-mono text-[#141414] transition-colors"
+              title="Download watchlist subjects as JSON"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export JSON</span>
             </button>
 
             <button
