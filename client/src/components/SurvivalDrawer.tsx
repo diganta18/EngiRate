@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { StudyResource } from '../types'
 import { useAuth } from '../context/AuthContext'
+import { EditorialSelect } from './EditorialSelect'
 import { 
   LifeBuoy, 
   ExternalLink, 
@@ -325,16 +326,18 @@ export const SurvivalDrawer: React.FC<SurvivalDrawerProps> = ({ subjectId, subje
                 <label className="block text-xs font-mono uppercase tracking-wider text-[#666660] mb-1">
                   Resource Category
                 </label>
-                <select
+                <EditorialSelect
+                  ariaLabel="Study Resource Category"
+                  fullWidth
                   value={resourceType}
-                  onChange={e => setResourceType(e.target.value as any)}
-                  className="w-full text-xs font-mono p-2.5 border border-[#E6E2DA] rounded-sm bg-white focus:outline-hidden focus:border-black"
-                >
-                  <option value="YouTube">YouTube Playlist / Video</option>
-                  <option value="CrashCourse">Crash Course / Marathon</option>
-                  <option value="Notes">Notes / Formula Sheet (PDF / Drive)</option>
-                  <option value="PYQ">Solved Previous Year Papers (PYQs)</option>
-                </select>
+                  onChange={(val) => setResourceType(val as any)}
+                  options={[
+                    { value: 'YouTube', label: 'YouTube Playlist / Video' },
+                    { value: 'CrashCourse', label: 'Crash Course / Marathon' },
+                    { value: 'Notes', label: 'Notes / Formula Sheet (PDF / Drive)' },
+                    { value: 'PYQ', label: 'Solved Previous Year Papers (PYQs)' },
+                  ]}
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E6E2DA]">
