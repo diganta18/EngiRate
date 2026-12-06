@@ -14,6 +14,7 @@ interface EditorialSelectProps {
   ariaLabel: string
   align?: 'left' | 'right'
   emphasize?: boolean
+  fullWidth?: boolean
   className?: string
 }
 
@@ -24,6 +25,7 @@ export const EditorialSelect: React.FC<EditorialSelectProps> = ({
   ariaLabel,
   align = 'left',
   emphasize = false,
+  fullWidth = false,
   className = '',
 }) => {
   const [open, setOpen] = useState(false)
@@ -93,7 +95,11 @@ export const EditorialSelect: React.FC<EditorialSelectProps> = ({
   }
 
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`} onKeyDown={handleKeyDown}>
+    <div
+      ref={containerRef}
+      className={`relative ${fullWidth ? 'block w-full' : 'inline-block'} ${className}`}
+      onKeyDown={handleKeyDown}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -102,7 +108,9 @@ export const EditorialSelect: React.FC<EditorialSelectProps> = ({
         aria-expanded={open}
         aria-controls={listboxId}
         onClick={() => setOpen((prev) => !prev)}
-        className={`group flex items-center justify-between gap-2.5 text-xs font-mono px-3 py-1.5 rounded-sm border transition-all duration-150 cursor-pointer select-none ${
+        className={`group flex items-center justify-between gap-2.5 text-xs font-mono px-3 ${
+          fullWidth ? 'w-full py-2' : 'py-1.5'
+        } rounded-sm border transition-all duration-150 cursor-pointer select-none ${
           open
             ? 'bg-[var(--card)] border-[var(--text-primary)] text-[var(--text-primary)] shadow-sm'
             : isFiltered
@@ -128,7 +136,9 @@ export const EditorialSelect: React.FC<EditorialSelectProps> = ({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className={`editorial-dropdown-panel absolute z-40 mt-1.5 min-w-[200px] max-h-64 overflow-y-auto bg-[var(--card)] border border-[var(--border-elevated)] rounded-sm py-1 shadow-xl ${
+          className={`editorial-dropdown-panel absolute z-40 mt-1.5 ${
+            fullWidth ? 'w-full min-w-full' : 'min-w-[200px]'
+          } max-h-64 overflow-y-auto bg-[var(--card)] border border-[var(--border-elevated)] rounded-sm py-1 shadow-xl ${
             align === 'right' ? 'left-0 md:left-auto md:right-0' : 'left-0'
           }`}
         >
