@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { EditorialSelect } from './EditorialSelect'
 import { Clapperboard, ThumbsUp, Plus, X } from 'lucide-react'
 
 interface MemeCredit {
@@ -218,17 +219,13 @@ export const CastAndCrewSection: React.FC<CastAndCrewSectionProps> = ({ subjectI
                 <label className="block text-xs font-mono uppercase tracking-wider text-[#141414]">
                   Role Group
                 </label>
-                <select
+                <EditorialSelect
+                  ariaLabel="Cast and Crew Role Group"
+                  fullWidth
                   value={roleLabel}
-                  onChange={(e) => setRoleLabel(e.target.value as any)}
-                  className="w-full text-xs p-2.5 bg-white border border-[#E6E2DA] rounded-sm focus:outline-none focus:border-black font-mono"
-                >
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setRoleLabel(val as any)}
+                  options={ROLES.map((r) => ({ value: r, label: r }))}
+                />
               </div>
 
               <div className="space-y-1">
