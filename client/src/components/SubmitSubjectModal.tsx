@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../context/AuthContext'
+import { EditorialSelect } from './EditorialSelect'
 import { X, Send, Film, AlertCircle, CheckCircle } from 'lucide-react'
 
 interface SubmitSubjectModalProps {
@@ -218,46 +219,52 @@ export const SubmitSubjectModal: React.FC<SubmitSubjectModalProps> = ({
               <label className="block uppercase text-[10px] text-[#666660] mb-1">
                 Typical Year
               </label>
-              <select
-                value={typicalYear}
-                onChange={e => setTypicalYear(parseInt(e.target.value))}
-                className="w-full p-2 border border-[#E6E2DA] rounded-sm bg-white focus:outline-hidden"
-              >
-                <option value={1}>1st Year</option>
-                <option value={2}>2nd Year</option>
-                <option value={3}>3rd Year</option>
-                <option value={4}>4th Year</option>
-              </select>
+              <EditorialSelect
+                ariaLabel="Typical Year"
+                fullWidth
+                value={String(typicalYear)}
+                onChange={(val) => setTypicalYear(parseInt(val, 10))}
+                options={[
+                  { value: '1', label: '1st Year' },
+                  { value: '2', label: '2nd Year' },
+                  { value: '3', label: '3rd Year' },
+                  { value: '4', label: '4th Year' },
+                ]}
+              />
             </div>
 
             <div>
               <label className="block uppercase text-[10px] text-[#666660] mb-1">
                 Typical Sem
               </label>
-              <select
-                value={typicalSem}
-                onChange={e => setTypicalSem(parseInt(e.target.value))}
-                className="w-full p-2 border border-[#E6E2DA] rounded-sm bg-white focus:outline-hidden"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
-                  <option key={s} value={s}>Semester 0{s}</option>
-                ))}
-              </select>
+              <EditorialSelect
+                ariaLabel="Typical Semester"
+                fullWidth
+                value={String(typicalSem)}
+                onChange={(val) => setTypicalSem(parseInt(val, 10))}
+                options={[1, 2, 3, 4, 5, 6, 7, 8].map((s) => ({
+                  value: String(s),
+                  label: `Sem 0${s}`,
+                }))}
+              />
             </div>
 
             <div>
               <label className="block uppercase text-[10px] text-[#666660] mb-1">
                 Subject Type
               </label>
-              <select
+              <EditorialSelect
+                ariaLabel="Subject Type"
+                fullWidth
+                align="right"
                 value={subjectType}
-                onChange={e => setSubjectType(e.target.value as any)}
-                className="w-full p-2 border border-[#E6E2DA] rounded-sm bg-white focus:outline-hidden"
-              >
-                <option value="Core">Core</option>
-                <option value="Elective">Elective</option>
-                <option value="Lab">Lab</option>
-              </select>
+                onChange={(val) => setSubjectType(val as any)}
+                options={[
+                  { value: 'Core', label: 'Core' },
+                  { value: 'Elective', label: 'Elective' },
+                  { value: 'Lab', label: 'Lab' },
+                ]}
+              />
             </div>
           </div>
 
