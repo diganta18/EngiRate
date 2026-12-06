@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Subject, ForecastResult } from '../types'
 import { exportElementAsPng } from '../lib/exportPng'
+import { formatForecastCsv, downloadTextFile } from '../lib/exportData'
 import { 
   Sparkles, 
   Download, 
@@ -13,7 +14,9 @@ import {
   Search, 
   RefreshCw,
   Clock,
-  Film
+  Film,
+  FileSpreadsheet,
+  Printer
 } from 'lucide-react'
 
 export const ForecastPage: React.FC = () => {
@@ -121,6 +124,13 @@ export const ForecastPage: React.FC = () => {
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const handleExportCsv = () => {
+    if (!forecast) return
+    const csv = formatForecastCsv(forecast)
+    const slug = forecast.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    downloadTextFile(csv, `engirate-forecast-${slug}.csv`, 'text/csv')
+  }
+
   const filteredSubjects = subjects.filter(s => {
     const matchesSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.acronym.toLowerCase().includes(searchQuery.toLowerCase())
@@ -163,7 +173,7 @@ export const ForecastPage: React.FC = () => {
       )}
 
       {/* Subject Picker Section */}
-      <section className="paper-card p-5 sm:p-6 rounded-sm bg-white border border-[#E6E2DA] space-y-4">
+      <section className="no-print paper-card p-5 sm:p-6 rounded-sm bg-white border border-[#E6E2DA] space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E6E2DA] pb-3">
           <div>
             <h3 className="font-serif font-bold text-base text-[#141414]">
@@ -330,13 +340,31 @@ export const ForecastPage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="no-print flex items-center gap-2 flex-wrap">
               <button
                 onClick={handleCopySummary}
                 className="px-3.5 py-1.5 text-xs font-mono border border-[#E6E2DA] rounded-sm bg-white hover:border-black flex items-center gap-1.5 transition-colors"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied!' : 'Share Text'}</span>
+              </button>
+
+              <button
+                onClick={handleExportCsv}
+                className="px-3.5 py-1.5 text-xs font-mono border border-[#E6E2DA] rounded-sm bg-white hover:border-black flex items-center gap-1.5 transition-colors"
+                title="Download subject breakdown as CSV"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span>CSV</span>
+              </button>
+
+              <button
+                onClick={() => window.print()}
+                className="px-3.5 py-1.5 text-xs font-mono border border-[#E6E2DA] rounded-sm bg-white hover:border-black flex items-center gap-1.5 transition-colors"
+                title="Print clean forecast sheet"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print</span>
               </button>
 
               <button
