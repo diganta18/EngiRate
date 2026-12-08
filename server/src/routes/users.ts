@@ -2,32 +2,9 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { requireAuth, optionalAuth } from '../lib/auth'
+import { computeCriticPersona } from '../lib/persona'
 
 const router = Router()
-
-function computeCriticPersona(ratings: { overall: number; statusTag: string; createdAt: Date }[]): string {
-  if (ratings.length === 0) return 'The Connoisseur'
-  
-  const avg = ratings.reduce((s, r) => s + r.overall, 0) / ratings.length
-  if (avg >= 8.5) return 'The Optimist'
-  if (avg <= 4.5) return 'The Realist'
-  
-  const stddev = Math.sqrt(ratings.reduce((s, r) => s + Math.pow(r.overall - avg, 2), 0) / ratings.length)
-  if (stddev >= 2.5) return 'The Chaos Agent'
-  
-  const backlogCount = ratings.filter((r) => r.statusTag === 'Got a Backlog').length
-  if (backlogCount >= 3) return 'The Phoenix'
-  
-  if (ratings.length >= 15) return 'The Veteran'
-  
-  const nightCount = ratings.filter((r) => {
-    const hour = new Date(r.createdAt).getHours()
-    return hour >= 0 && hour < 5
-  }).length
-  if (nightCount > ratings.length / 2) return 'The Night-Before Critic'
-  
-  return 'The Connoisseur'
-}
 
 // GET /api/users/:username - public profile
 router.get('/:username', optionalAuth, async (req, res) => {
@@ -72,7 +49,9 @@ router.get('/:username', optionalAuth, async (req, res) => {
 // PUT /api/users/top-four - update top 4 subjects
 router.put('/top-four', requireAuth, async (req, res) => {
   const authUser = (req as any).user
-  const { subjectIds } = z.object({ subjectIds: z.array(z.number().int()).max(4) }).parse(req.body)
+  const parsed = z.object({ subjectIds: z.array(z.number().int().positive()).max(4) }).safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
+  const { subjectIds } = parsed.data
   await prisma.user.update({
     where: { id: authUser.userId },
     data: { topFourIds: JSON.stringify(subjectIds) }

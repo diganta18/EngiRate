@@ -25,6 +25,7 @@ import compareRouter from './routes/compare'
 import listsRouter from './routes/lists'
 import forecastRouter from './routes/forecast'
 import resourcesRouter, { resourceActionsRouter } from './routes/resources'
+import docsRouter from './routes/docs'
 
 const app = express()
 const PORT = ENV.PORT
@@ -83,6 +84,7 @@ app.use('/api/users', usersRouter)
 app.use('/api/reports', reportsRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/events', eventsRouter)
+app.use('/api', docsRouter)
 
 // Health check with active database connectivity verification
 app.get('/api/health', async (_req, res) => {

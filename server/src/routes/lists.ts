@@ -97,7 +97,8 @@ router.post('/', requireAuth, async (req, res) => {
   const parsed = ListSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() })
 
-  const baseSlug = slugify(parsed.data.title)
+  let baseSlug = slugify(parsed.data.title)
+  if (!baseSlug) baseSlug = 'watchlist'
   let slug = baseSlug
   let count = 1
   while (await prisma.userList.findUnique({ where: { slug } })) {

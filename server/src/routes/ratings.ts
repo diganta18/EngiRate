@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { requireAuth, requireAuthOrGuest } from '../lib/auth'
 import { recalculateSubjectStats } from '../lib/bayesian'
+import { chartsCache } from '../lib/cache'
 
 const router = Router()
 
@@ -47,6 +48,7 @@ router.post('/subjects/:subjectId/rate', requireAuthOrGuest, async (req, res) =>
   }
 
   await recalculateSubjectStats(subjectId)
+  chartsCache.clear()
 
   const updatedSubject = await prisma.subject.findUnique({ where: { id: subjectId } })
 
@@ -79,6 +81,7 @@ router.delete('/subjects/:subjectId/rate', requireAuth, async (req, res) => {
   const subjectId = parseInt(req.params.subjectId as string, 10)
   await prisma.rating.deleteMany({ where: { userId: user.userId, subjectId } })
   await recalculateSubjectStats(subjectId)
+  chartsCache.clear()
   res.json({ message: 'Rating removed' })
 })
 

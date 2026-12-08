@@ -14,7 +14,7 @@ import { CastAndCrewSection } from '../components/CastAndCrewSection'
 import { SurvivalDrawer } from '../components/SurvivalDrawer'
 import { DirectorsCutModal } from '../components/DirectorsCutModal'
 import { CENSOR_META } from '../lib/posterTheme'
-import { Star, ArrowLeft, ArrowUpRight, Sparkles, Swords, Check, Share2, Users } from 'lucide-react'
+import { Star, ArrowLeft, ArrowUpRight, Sparkles, Swords, Check, Share2, Users, Printer } from 'lucide-react'
 
 interface SubjectDetailPageProps {
   slug: string
@@ -168,7 +168,7 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
       {/* Back button */}
       <a
         href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-mono text-[#666660] hover:text-black transition-colors"
+        className="no-print inline-flex items-center gap-1.5 text-xs font-mono text-[#666660] hover:text-black transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Back to Catalog</span>
@@ -262,7 +262,16 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({ slug }) =>
               </div>
 
               {/* Actions Area */}
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="no-print flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => window.print()}
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-xs font-mono font-semibold transition-colors border bg-white border-[#E6E2DA] hover:border-black text-[#141414]"
+                  title="Print 1-page exam survival sheet"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Print</span>
+                </button>
+
                 <button
                   onClick={handleCopyLink}
                   className="flex items-center gap-1.5 px-3 py-2.5 rounded-sm text-xs font-mono font-semibold transition-colors border bg-white border-[#E6E2DA] hover:border-black text-[#141414]"
